@@ -1,0 +1,68 @@
+version: "3.9"
+
+services:
+  db:
+    build:
+      context: .
+      dockerfile: docker/database/Dockerfile
+    container_name: hotel_db
+    environment:
+      SA_PASSWORD: ${SA_PASSWORD:-P@ssw0rd123!}
+      ACCEPT_EULA: Y
+      MSSQL_PID: Developer
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "${SA_PASSWORD:-P@ssw0rd123!}" -Q "SELECT 1"'
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    networks:
+      - hotel-network
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: HotelManagementAPI/Dockerfile
+    container_name: hotel_api
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENV:-Development}
+      ConnectionStrings__DefaultConnection: Server=db,1433;Database=Hotel;User Id=sa;Password=${SA_PASSWORD:-P@ssw0rd123!};TrustServerCertificate=true;
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8080}:8080"
+    networks:
+      - hotel-network
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://api:8080}
+    container_name: hotel_web
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    networks:
+      - hotel-network
+    restart: unless-stopped
+
+volumes:
+  mssql-data:
+
+
+networks:
+  hotel-network:
+    driver: bridge

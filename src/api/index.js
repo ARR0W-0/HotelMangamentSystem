@@ -1,0 +1,8 @@
+export { api, request } from './client.js'
+export { authApi } from './auth.js'
+export { roomsApi } from './rooms.js'
+export { bookingsApi } from './bookings.js'
+export { guestsApi } from './guests.js'
+export { attendanceApi } from './attendance.js'
+export { staffApi } from './staff.js'
+export { tasksApi } from './tasks.js'

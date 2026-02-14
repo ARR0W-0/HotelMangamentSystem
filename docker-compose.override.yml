@@ -1,0 +1,30 @@
+# Docker Compose Override for Development
+# This file is automatically loaded by Docker Compose and overrides the production settings
+# Use this for local development with features like hot-reload and debugging
+
+version: "3.9"
+
+services:
+  db:
+    # Expose the database for direct connection from IDE tools
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+
+  api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - ./HotelManagementAPI/src:/src/src
+    # Uncomment to enable debugger
+    # ports:
+    #   - "8443:8080"
+
+  web:
+    environment:
+      - VITE_API_URL=http://localhost:8080
+    volumes:
+      # Bind mount source code for hot reload during development
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./vite.config.js:/app/vite.config.js
+      - ./eslint.config.js:/app/eslint.config.js
